@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Daily Data Annotation Goal",
+  "version": "0.3.0",
+  "description": "Shows today's DataAnnotation earnings when a worker page is active.",
+  "permissions": ["tabs"],
+  "host_permissions": ["https://app.dataannotation.tech/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://app.dataannotation.tech/workers*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "background": {
+    "service_worker": "background.js"
+  }
+}
