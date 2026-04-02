@@ -38,6 +38,13 @@ function formatUsd(amountInCents) {
   }).format(amountInCents / 100);
 }
 
+function isMissingReceiverError(error) {
+  return (
+    error instanceof Error &&
+    error.message.includes("Could not establish connection. Receiving end does not exist.")
+  );
+}
+
 async function fetchTodayEarnings() {
   const response = await fetch(PAYMENTS_URL, {
     credentials: "include",
@@ -63,14 +70,28 @@ async function showTodayEarningsForTab(tabId, url) {
 
   try {
     const { totalInCents } = await fetchTodayEarnings();
-
-    await chrome.tabs.sendMessage(tabId, {
+    const message = {
       type: "daily-total-update",
       total: formatUsd(totalInCents),
-    });
+    };
+
+    try {
+      await chrome.tabs.sendMessage(tabId, message);
+    } catch (error) {
+      if (!isMissingReceiverError(error)) {
+        throw error;
+      }
+
+      await chrome.scripting.executeScript({
+        target: { tabId },
+        files: ["content.js"],
+      });
+
+      await chrome.tabs.sendMessage(tabId, message);
+    }
   } catch (error) {
     console.error(
-      `[Daily Data Annotation Goal] Failed to fetch today's earnings for tab ${tabId}:`,
+      `[Daily Data Annotation Goal] Failed to update today's earnings for tab ${tabId}:`,
       error
     );
   }

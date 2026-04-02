@@ -3,7 +3,7 @@
   "name": "Daily Data Annotation Goal",
   "version": "0.3.0",
   "description": "Shows today's DataAnnotation earnings when a worker page is active.",
-  "permissions": ["tabs"],
+  "permissions": ["tabs", "scripting"],
   "host_permissions": ["https://app.dataannotation.tech/*"],
   "content_scripts": [
     {
